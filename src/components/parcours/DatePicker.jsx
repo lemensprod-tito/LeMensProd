@@ -34,12 +34,12 @@ export default function DatePicker({ plan, slot, setSlot, onNext, onBack }) {
             <p className="text-sm font-bold uppercase tracking-widest" aria-live="polite">{month.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</p>
             <button type="button" onClick={() => move(1)} disabled={!canNext} aria-label="Mois suivant" className="w-10 h-10 rounded-full border border-neutral-300 hover:bg-neutral-200 disabled:opacity-30">›</button>
           </div>
-          <div className="grid grid-cols-7 gap-1 text-center">
+          <div className="grid grid-cols-7 gap-y-1.5 text-center">
             {WEEK.map((w, i) => <span key={i} className={`${label} !text-[0.6rem] py-2`}>{w}</span>)}
             {cells.map((iso, i) => iso === null ? <span key={`e${i}`} /> : (
               <button
                 key={iso} type="button" disabled={!ok(iso)} onClick={() => setDay(iso)} aria-label={fmtDay(iso)} aria-pressed={day === iso}
-                className={`aspect-square rounded-full text-sm transition ${day === iso ? "bg-neutral-900 text-white" : ok(iso) ? "hover:bg-neutral-200 font-medium" : "text-neutral-300 cursor-not-allowed"}`}
+                className={`w-8 h-8 mx-auto rounded-full text-sm transition ${day === iso ? "bg-neutral-900 text-white" : ok(iso) ? "hover:bg-neutral-200 font-medium" : "text-neutral-300 cursor-not-allowed"}`}
               >{Number(iso.slice(8))}</button>
             ))}
           </div>

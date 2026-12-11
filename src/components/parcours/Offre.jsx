@@ -60,11 +60,12 @@ const TotalBar = ({ plan, monthly, onNext }) => (
   </motion.div>
 );
 
-const Bottom = () => (<><Proof /><HowItWorks /><Logos /><Faq /></>);
+const Bottom = () => (<><HowItWorks /><Logos /><Faq /></>);
 
 export const Offre = (p) => (
   <section className="pb-24">
     <Title sub={SUB}>Votre abonnement vidéo</Title>
+    <Proof />
     <Reassurance />
     <PlanCards {...p} />
     <Options {...p} />

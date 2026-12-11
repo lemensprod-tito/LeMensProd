@@ -1,5 +1,7 @@
 // Blocs d'information de l'étape 1 : réassurance, preuves, déroulé, logos, questions.
+import { useState } from "react";
 import { motion } from "framer-motion";
+import VimeoModal from "../common/VimeoModal";
 import { staggerContainer, fadeInUp,  } from "../../config/animations";
 import { LOGOS, LOCAL_PROOF } from "../../config/content";
 
@@ -38,18 +40,33 @@ const Heading = ({ children, sub }) => (
 );
 
 export const Proof = () => {
-  const picks = [0, 1, 3].map((i) => LOCAL_PROOF.videos[i]);
+  const [active, setActive] = useState(null);
   return (
-    <section className="mt-16 md:mt-24">
-      <Heading sub="Des shorts verticaux, sous-titrés, prêts à publier. Voici des exemples de nos tournages.">Ce que vous recevez</Heading>
-      <motion.ul className="grid grid-cols-3 gap-3 md:gap-6" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={staggerContainer}>
-        {picks.map((v) => (
-          <motion.li key={v.vimeoId} variants={fadeInUp} whileHover={{ y: -6 }} transition={{ duration: 0.3 }}>
-            <img src={v.thumbnail} alt={v.title} loading="lazy" className="w-full aspect-[9/16] object-cover rounded-xl md:rounded-2xl shadow-sm" />
-            <p className="mt-2 text-[0.65rem] md:text-xs uppercase tracking-widest text-neutral-500 font-bold leading-snug">{v.title}</p>
+    <section className="mb-12 md:mb-16">
+      <Heading sub="Des exemples de nos tournages, en format vertical. Regardez, puis choisissez votre abonnement.">Regardez ce que vous recevez</Heading>
+      <motion.ul
+        className="flex md:grid md:grid-cols-6 gap-3 md:gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 pb-2"
+        initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={staggerContainer}
+      >
+        {LOCAL_PROOF.videos.map((v) => (
+          <motion.li key={v.vimeoId} variants={fadeInUp} className="snap-start shrink-0 w-[42%] sm:w-[28%] md:w-auto min-w-0">
+            <button type="button" onClick={() => setActive(v)} aria-label={`Regarder : ${v.title}`} className="group block w-full text-left">
+              <span className="relative block overflow-hidden rounded-xl md:rounded-2xl shadow-sm">
+                <img src={v.thumbnail} alt="" loading="lazy" className="w-full aspect-[9/16] object-cover transition-transform duration-500 group-hover:scale-105" />
+                <span className="absolute inset-0 bg-black/10 group-hover:bg-black/30 transition-colors" />
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <span className="w-12 h-12 rounded-full bg-white/90 text-neutral-900 flex items-center justify-center shadow-lg transition-transform group-hover:scale-110">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 ml-0.5" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                  </span>
+                </span>
+              </span>
+              <span className="block mt-2 text-[0.6rem] uppercase tracking-widest text-neutral-400 font-bold">{v.category}</span>
+              <span className="block text-xs text-neutral-800 leading-snug">{v.title}</span>
+            </button>
           </motion.li>
         ))}
       </motion.ul>
+      <VimeoModal isOpen={!!active} onClose={() => setActive(null)} videoId={active?.vimeoId} videoHash={active?.vimeoHash} vertical />
     </section>
   );
 };

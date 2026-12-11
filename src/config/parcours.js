@@ -120,3 +120,10 @@ export function buildContract({ plan, qty, data, signature }) {
     },
   ];
 }
+
+// Les 3 vidéos mises en avant en haut de la page (l'ordre est l'ordre d'affichage, celle du milieu ressort).
+export const SHOWCASE = [
+  { vimeoId: "1249788912", thumbnail: "/img/local/1249788912.jpg", kicker: "Présentation d'établissement", title: "Présentation de machine", client: "On Air Fitness", logo: "On Air" },
+  { vimeoId: "1249788946", thumbnail: "/img/local/1249788946.jpg", kicker: "Présentation d'établissement", title: "Vidéo présentation agent immobilier" },
+  { vimeoId: "1249788779", thumbnail: "/img/local/1249788779.jpg", kicker: "Interview", title: "Interview face caméra" },
+];

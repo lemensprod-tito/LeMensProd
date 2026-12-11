@@ -6,6 +6,7 @@ import Contrat from "../components/parcours/Contrat";
 import Recap from "../components/parcours/Recap";
 import { Reassurance, Proof, HowItWorks, Logos, Faq } from "../components/parcours/Infos";
 import { motion } from "framer-motion";
+import { staggerContainer, fadeInUp, widthReveal } from "../config/animations";
 import SignaturePad from "../components/parcours/SignaturePad";
 import { PLANS, OPTIONS, LEGAL_FORMS, COMMITMENT_MONTHS, monthlyTotal, eur, isSiret, isEmail, isPhone } from "../config/parcours";
 
@@ -13,32 +14,34 @@ const STEPS = ["Offre", "Vos infos", "Contrat", "Signature", "Paiement"];
 const DEMO_CODE = "123456";
 
 const glass = "bg-white rounded-2xl md:rounded-[2rem] shadow-sm";
-const btn = "w-full md:w-auto px-10 py-4 rounded-xl md:rounded-2xl bg-neutral-900 text-white font-bold uppercase tracking-widest text-[0.65rem] md:text-xs transition-colors hover:bg-neutral-700 disabled:opacity-30 disabled:cursor-not-allowed";
-const btnGhost = "px-8 py-4 rounded-xl md:rounded-2xl border border-neutral-300 text-neutral-700 font-bold uppercase tracking-widest text-[0.65rem] md:text-xs hover:bg-neutral-200 transition-colors";
+const btn = "w-full md:w-auto px-10 py-4 rounded-xl md:rounded-2xl bg-neutral-900 text-white font-bold uppercase tracking-widest text-[0.65rem] md:text-xs transition hover:bg-neutral-700 active:scale-[0.98] disabled:opacity-30 disabled:cursor-not-allowed";
+const btnGhost = "px-8 py-4 rounded-xl md:rounded-2xl border border-neutral-300 text-neutral-700 font-bold uppercase tracking-widest text-[0.65rem] md:text-xs active:scale-[0.98] hover:bg-neutral-200 transition";
 const input = "w-full bg-transparent border-b border-neutral-300 py-3 text-neutral-900 placeholder-neutral-400 focus:border-black focus:outline-none transition-colors text-base";
 const label = "block text-[0.65rem] md:text-xs text-neutral-500 uppercase tracking-widest font-bold";
 
+const item = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
+
 const Field = ({ label: text, error, children }) => (
-  <label className="block">
+  <motion.label className="block" variants={item}>
     <span className={`${label} mb-1`}>{text}</span>
     {children}
     {error && <span className="block text-xs text-red-600 mt-1">{error}</span>}
-  </label>
+  </motion.label>
 );
 
 const Title = ({ children, sub }) => (
-  <div className="mb-8 md:mb-10">
-    <h1 className="font-light text-2xl md:text-4xl uppercase tracking-[0.15em] md:tracking-[0.2em] text-neutral-900">{children}</h1>
-    <div className="w-24 h-[2px] bg-neutral-900 mt-4 md:mt-6" />
-    {sub && <p className="mt-5 text-sm md:text-base text-neutral-600 max-w-xl">{sub}</p>}
-  </div>
+  <motion.div className="mb-8 md:mb-10" initial="hidden" animate="visible" variants={staggerContainer}>
+    <motion.h1 className="font-light text-2xl md:text-4xl uppercase tracking-[0.15em] md:tracking-[0.2em] text-neutral-900" variants={fadeInUp}>{children}</motion.h1>
+    <motion.div className="h-[2px] bg-neutral-900 mt-4 md:mt-6" variants={widthReveal} />
+    {sub && <motion.p className="mt-5 text-sm md:text-base text-neutral-600 max-w-xl" variants={fadeInUp}>{sub}</motion.p>}
+  </motion.div>
 );
 
 const Stepper = ({ step }) => (
   <ol className="flex items-center justify-between gap-1 mb-8" aria-label="Étapes">
     {STEPS.map((s, i) => (
       <li key={s} className="flex-1 text-center" aria-current={i === step ? "step" : undefined}>
-        <div className={`h-1 rounded-full mb-2 ${i <= step ? "bg-neutral-900" : "bg-neutral-300"}`} />
+        <div className="h-1 rounded-full mb-2 bg-neutral-300 overflow-hidden"><motion.div className="h-full bg-neutral-900 origin-left" initial={false} animate={{ scaleX: i <= step ? 1 : 0 }} transition={{ duration: 0.6, ease: "circOut" }} /></div>
         <span className={`text-[0.6rem] md:text-xs uppercase tracking-widest ${i === step ? "text-neutral-900 font-bold" : "text-neutral-400"}`}>{s}</span>
       </li>
     ))}
@@ -122,13 +125,18 @@ export default function Commencer() {
             <Title sub={`Un tournage professionnel chez vous, puis des vidéos prêtes à publier chaque mois. Engagement de ${COMMITMENT_MONTHS} mois, puis mois par mois.`}>Votre abonnement vidéo</Title>
             <Reassurance />
             <div className="grid md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-4 mb-6" role="radiogroup" aria-label="Offre">
-              {PLANS.map((p) => {
+              {PLANS.map((p, i) => {
                 const on = p.id === planId;
                 return (
-                  <button
+                  <motion.button
                     key={p.id}
                     type="button"
                     role="radio"
+                    initial={{ opacity: 0, y: 50 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 + i * 0.15, duration: 0.8, ease: "easeOut" }}
+                    whileHover={{ y: -4 }}
+                    whileTap={{ scale: 0.98 }}
                     aria-checked={on}
                     onClick={() => setPlanId(p.id)}
                     className={`relative text-left p-6 md:p-6 xl:p-7 rounded-2xl md:rounded-[2rem] transition ${on ? "bg-neutral-900 text-white shadow-2xl" : `${glass} hover:shadow-md`}`}
@@ -145,7 +153,7 @@ export default function Commencer() {
                         </li>
                       ))}
                     </ul>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -178,7 +186,7 @@ export default function Commencer() {
         {step === 1 && (
           <form onSubmit={submitInfos} noValidate>
             <Title sub="Elles servent à rédiger votre contrat.">Vos informations</Title>
-            <div className={`${glass} p-5 md:p-6 grid md:grid-cols-2 gap-4 mb-6`}>
+            <motion.div className={`${glass} p-5 md:p-6 grid md:grid-cols-2 gap-x-8 gap-y-5 mb-6`} initial="hidden" animate="visible" variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.07, delayChildren: 0.3 } } }}>
               <Field label="Nom du signataire" error={errors.name}><input className={input} value={data.name} onChange={set("name")} autoComplete="name" /></Field>
               <Field label="Fonction" error={errors.role}><input className={input} value={data.role} onChange={set("role")} placeholder="Gérante, Dirigeant…" /></Field>
               <Field label="Entreprise" error={errors.company}><input className={input} value={data.company} onChange={set("company")} autoComplete="organization" /></Field>
@@ -191,7 +199,7 @@ export default function Commencer() {
               <Field label="Adresse de l'entreprise" error={errors.address}><input className={input} value={data.address} onChange={set("address")} autoComplete="street-address" /></Field>
               <Field label="E-mail" error={errors.email}><input className={input} type="email" value={data.email} onChange={set("email")} autoComplete="email" /></Field>
               <Field label="Téléphone" error={errors.phone}><input className={input} type="tel" value={data.phone} onChange={set("phone")} autoComplete="tel" /></Field>
-            </div>
+            </motion.div>
             <div className="flex gap-3 justify-between">
               <button type="button" className={btnGhost} onClick={() => go(0)}>Retour</button>
               <button type="submit" className={btn}>Voir mon contrat</button>
@@ -265,7 +273,7 @@ export default function Commencer() {
 
         {step === 5 && paid && (
           <section className={`${glass} p-8 text-center`}>
-            <p className="text-4xl mb-3 text-neutral-900">✓</p>
+            <motion.p className="text-5xl mb-3 text-neutral-900" initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.2 }}>✓</motion.p>
             <h1 className="font-light text-2xl uppercase tracking-[0.15em] mb-4">Merci {data.name.split(" ")[0]}, c'est confirmé</h1>
             <p className="text-neutral-600 text-sm mb-2">Le contrat signé va être envoyé à {data.email} et à Lemen's Prod. Nous vous contactons pour fixer la date du tournage.</p>
             <p className="text-xs text-neutral-900 font-semibold">Maquette : aucun e-mail ni paiement réel.</p>

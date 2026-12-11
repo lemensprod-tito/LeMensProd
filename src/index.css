@@ -10,5 +10,5 @@ body {
 @media print {
   body * { visibility: hidden; }
   .contract-print, .contract-print * { visibility: visible; }
-  .contract-print { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; }
+  .contract-print { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; opacity: 1 !important; transform: none !important; }
 }

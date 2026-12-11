@@ -1,4 +1,6 @@
 // Blocs d'information de l'étape 1 : réassurance, preuves, déroulé, logos, questions.
+import { motion } from "framer-motion";
+import { staggerContainer, fadeInUp,  } from "../../config/animations";
 import { LOGOS, LOCAL_PROOF } from "../../config/content";
 
 const Icon = ({ d }) => (
@@ -14,25 +16,25 @@ const REASSURANCE = [
 ];
 
 export const Reassurance = () => (
-  <ul className="grid md:grid-cols-3 gap-4 md:gap-6 mb-10 md:mb-14">
+  <motion.ul className="grid md:grid-cols-3 gap-4 md:gap-6 mb-10 md:mb-14" initial="hidden" animate="visible" variants={staggerContainer}>
     {REASSURANCE.map((r) => (
-      <li key={r.title} className="flex md:flex-col gap-4 items-start">
+      <motion.li key={r.title} className="flex md:flex-col gap-4 items-start" variants={fadeInUp}>
         <span className="shrink-0 w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center text-neutral-900"><Icon d={r.icon} /></span>
         <span>
           <span className="block text-sm font-bold uppercase tracking-widest text-neutral-900 mb-1">{r.title}</span>
           <span className="block text-sm text-neutral-600">{r.text}</span>
         </span>
-      </li>
+      </motion.li>
     ))}
-  </ul>
+  </motion.ul>
 );
 
 const Heading = ({ children, sub }) => (
-  <div className="mb-6 md:mb-8">
-    <h2 className="font-light text-lg md:text-2xl uppercase tracking-[0.15em] md:tracking-[0.2em] text-neutral-900">{children}</h2>
-    <div className="w-16 h-[2px] bg-neutral-900 mt-3" />
-    {sub && <p className="mt-4 text-sm text-neutral-600 max-w-xl">{sub}</p>}
-  </div>
+  <motion.div className="mb-6 md:mb-8" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} variants={staggerContainer}>
+    <motion.h2 className="font-light text-lg md:text-2xl uppercase tracking-[0.15em] md:tracking-[0.2em] text-neutral-900" variants={fadeInUp}>{children}</motion.h2>
+    <motion.div className="h-[2px] bg-neutral-900 mt-3" variants={{ hidden: { width: 0 }, visible: { width: 64, transition: { duration: 0.8, ease: "circOut" } } }} />
+    {sub && <motion.p className="mt-4 text-sm text-neutral-600 max-w-xl" variants={fadeInUp}>{sub}</motion.p>}
+  </motion.div>
 );
 
 export const Proof = () => {
@@ -40,14 +42,14 @@ export const Proof = () => {
   return (
     <section className="mt-16 md:mt-24">
       <Heading sub="Des shorts verticaux, sous-titrés, prêts à publier. Voici des exemples de nos tournages.">Ce que vous recevez</Heading>
-      <ul className="grid grid-cols-3 gap-3 md:gap-6">
+      <motion.ul className="grid grid-cols-3 gap-3 md:gap-6" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={staggerContainer}>
         {picks.map((v) => (
-          <li key={v.vimeoId}>
+          <motion.li key={v.vimeoId} variants={fadeInUp} whileHover={{ y: -6 }} transition={{ duration: 0.3 }}>
             <img src={v.thumbnail} alt={v.title} loading="lazy" className="w-full aspect-[9/16] object-cover rounded-xl md:rounded-2xl shadow-sm" />
             <p className="mt-2 text-[0.65rem] md:text-xs uppercase tracking-widest text-neutral-500 font-bold leading-snug">{v.title}</p>
-          </li>
+          </motion.li>
         ))}
-      </ul>
+      </motion.ul>
     </section>
   );
 };
@@ -62,28 +64,28 @@ const STEPS = [
 export const HowItWorks = () => (
   <section className="mt-16 md:mt-24">
     <Heading>Comment ça se passe</Heading>
-    <ol className="grid md:grid-cols-4 gap-4 md:gap-6">
+    <motion.ol className="grid md:grid-cols-4 gap-4 md:gap-6" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={staggerContainer}>
       {STEPS.map(([t, d], i) => (
-        <li key={t} className="bg-white rounded-2xl p-5 md:p-6 shadow-sm">
+        <motion.li key={t} className="bg-white rounded-2xl p-5 md:p-6 shadow-sm" variants={fadeInUp} whileHover={{ y: -4 }}>
           <span className="block text-4xl font-light text-neutral-300 mb-3">0{i + 1}</span>
           <span className="block text-sm font-bold text-neutral-900 mb-1">{t}</span>
           <span className="block text-sm text-neutral-600">{d}</span>
-        </li>
+        </motion.li>
       ))}
-    </ol>
+    </motion.ol>
   </section>
 );
 
 export const Logos = () => (
   <section className="mt-16 md:mt-24">
     <Heading>Ils nous font confiance</Heading>
-    <ul className="flex flex-wrap items-center justify-center md:justify-start gap-x-10 gap-y-4">
+    <motion.ul className="flex flex-wrap items-center justify-center md:justify-start gap-x-10 gap-y-4" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={staggerContainer}>
       {LOGOS.map((l) => (
-        <li key={l.name} className="flex items-center justify-center w-24 md:w-32 h-12 md:h-14">
+        <motion.li key={l.name} className="flex items-center justify-center w-24 md:w-32 h-12 md:h-14" variants={fadeInUp}>
           <img src={l.url} alt={l.name} loading="lazy" className={`max-w-full max-h-full object-contain grayscale opacity-70${l.invert ? " invert" : ""}`} style={{ transform: `scale(${l.scale || 1})` }} />
-        </li>
+        </motion.li>
       ))}
-    </ul>
+    </motion.ul>
   </section>
 );
 
@@ -98,7 +100,7 @@ const FAQ = [
 export const Faq = () => (
   <section className="mt-16 md:mt-24">
     <Heading>Questions fréquentes</Heading>
-    <div className="bg-white rounded-2xl md:rounded-[2rem] shadow-sm divide-y divide-neutral-200">
+    <motion.div className="bg-white rounded-2xl md:rounded-[2rem] shadow-sm divide-y divide-neutral-200" initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.8, ease: "easeOut" }}>
       {FAQ.map(([q, a]) => (
         <details key={q} className="group p-5 md:p-6">
           <summary className="flex items-center justify-between cursor-pointer list-none text-sm md:text-base font-medium text-neutral-900">
@@ -108,6 +110,6 @@ export const Faq = () => (
           <p className="mt-3 text-sm text-neutral-600 max-w-2xl">{a}</p>
         </details>
       ))}
-    </div>
+    </motion.div>
   </section>
 );

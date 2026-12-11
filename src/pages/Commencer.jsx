@@ -9,7 +9,7 @@ import Recap from "../components/parcours/Recap";
 import { motion } from "framer-motion";
 import DatePicker from "../components/parcours/DatePicker";
 import SignaturePad from "../components/parcours/SignaturePad";
-import { PLANS, OPTIONS, LEGAL_FORMS, COMMITMENT_MONTHS, monthlyTotal, eur, slotLabel, isSiret, isEmail, isPhone } from "../config/parcours";
+import { PLANS, OPTIONS, LEGAL_FORMS, COMMITMENT_MONTHS, monthlyTotal, eur, SKIP_CHECKS, slotLabel, isSiret, isEmail, isPhone } from "../config/parcours";
 
 const STEPS = ["Offre", "Vos infos", "Date", "Contrat", "Signature", "Paiement"];
 const DEMO_CODE = "123456";
@@ -79,7 +79,7 @@ export default function Commencer() {
     e.preventDefault();
     const errs = validate(data);
     setErrors(errs);
-    if (!Object.keys(errs).length) go(2);
+    if (SKIP_CHECKS || !Object.keys(errs).length) go(2);
   };
 
   const sign = () => {
@@ -93,7 +93,7 @@ export default function Commencer() {
     setTimeout(() => { setPaying(false); setPaid(true); setStep(6); window.scrollTo({ top: 0 }); }, 1400);
   };
 
-  const canSign = agreed && sigImage && otp === DEMO_CODE;
+  const canSign = SKIP_CHECKS || (agreed && sigImage && otp === DEMO_CODE);
 
   return (
     <div className="min-h-screen bg-neutral-100 font-sans text-neutral-900 flex flex-col">

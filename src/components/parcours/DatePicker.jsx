@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
-import { SHOOT_MINUTES, LEAD_DAYS, MAX_DAYS, slotsFor, isDayAvailable, toISO, fmtDay, fmtTime, slotLabel } from "../../config/parcours";
+import { SKIP_CHECKS, SHOOT_MINUTES, LEAD_DAYS, MAX_DAYS, slotsFor, isDayAvailable, toISO, fmtDay, fmtTime, slotLabel } from "../../config/parcours";
 import { glass, btn, label } from "./ui";
 
 const WEEK = ["L", "M", "M", "J", "V", "S", "D"];
@@ -79,7 +79,7 @@ export default function DatePicker({ plan, slot, setSlot, onNext, onBack }) {
       )}
       <div className="flex gap-3 justify-between mt-6">
         <button type="button" className="px-8 py-4 rounded-xl md:rounded-2xl border border-neutral-300 text-neutral-700 font-bold uppercase tracking-widest text-[0.65rem] md:text-xs hover:bg-neutral-200 transition" onClick={onBack}>Retour</button>
-        <button type="button" className={btn} disabled={!slot} onClick={onNext}>Voir mon contrat</button>
+        <button type="button" className={btn} disabled={!SKIP_CHECKS && !slot} onClick={onNext}>Voir mon contrat</button>
       </div>
     </div>
   );

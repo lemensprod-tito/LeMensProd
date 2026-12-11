@@ -156,3 +156,6 @@ export const fmtDay = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("fr-F
 export const fmtTime = (t) => t.replace(":", " h ");
 export const slotLabel = (s) => `${fmtDay(s.iso)}, de ${fmtTime(s.start)} à ${fmtTime(s.end)}`;
 export const slotShort = (s) => `${new Date(`${s.iso}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}, ${fmtTime(s.start)}`;
+
+// TEMPORAIRE (mise au point) : true = on passe toutes les étapes sans rien remplir. Remettre false avant mise en ligne.
+export const SKIP_CHECKS = true;

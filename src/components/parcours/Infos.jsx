@@ -40,80 +40,63 @@ const Heading = ({ children, sub }) => (
   </motion.div>
 );
 
-// Petites bulles qui dérivent doucement derrière les vidéos.
-const BUBBLES = [
-  { c: "w-24 h-24 left-[4%] top-[12%]", d: 7, dx: 14 },
-  { c: "w-14 h-14 left-[20%] bottom-[10%]", d: 6, dx: -10 },
-  { c: "w-32 h-32 right-[6%] top-[8%]", d: 9, dx: -16 },
-  { c: "w-16 h-16 right-[22%] bottom-[14%]", d: 5.5, dx: 12 },
-  { c: "w-10 h-10 left-[46%] top-[6%]", d: 6.5, dx: 8 },
-];
-
-// Chaque vidéo flotte à son rythme ; celle du milieu est plus grande et passe devant.
-const FLOAT = [
-  { size: "w-[27%] md:w-[24%]", delay: 0.2, dur: 6, rot: -2 },
-  { size: "w-[36%] md:w-[30%]", delay: 0.4, dur: 5, rot: 1.5 },
-  { size: "w-[27%] md:w-[24%]", delay: 0.6, dur: 7, rot: 2 },
-];
+// Carte vidéo : même rendu que « Ce que ça donne » sur le site. En plus : noir et blanc tant que le curseur
+// n'est pas dessus, couleur au survol (uniquement sur les écrans avec souris : sur téléphone, toujours en couleur).
+const VideoCard = ({ video, index, onOpen }) => {
+  const logo = LOGOS.find((l) => l.name === video.logo);
+  return (
+    <motion.button
+      type="button"
+      onClick={onOpen}
+      aria-label={`Voir la vidéo ${video.title}`}
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: 0.1 * index, duration: 0.8, ease: "easeOut" }}
+      className="group relative text-left rounded-2xl md:rounded-[2rem] overflow-hidden bg-neutral-900 cursor-pointer aspect-[9/16] shrink-0 snap-center w-[62%] sm:w-[16rem] max-w-full"
+    >
+      <img
+        src={video.thumbnail}
+        alt={video.title}
+        loading="lazy"
+        className="absolute inset-0 w-full h-full object-cover transition-all duration-700 group-hover:scale-105 [@media(hover:hover)]:grayscale [@media(hover:hover)]:group-hover:grayscale-0"
+      />
+      <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
+      <span className="absolute inset-0 flex items-center justify-center">
+        <span className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-white/90 text-neutral-900 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
+          <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6 ml-0.5" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg>
+        </span>
+      </span>
+      <span className="absolute bottom-0 left-0 right-0 p-4 md:p-6 flex flex-col gap-1 text-white">
+        <span className="text-base md:text-xl font-light tracking-tight">{video.title}</span>
+        {video.client ? (
+          <span className="flex items-center gap-2 text-xs md:text-sm text-neutral-300">
+            {logo && <img src={logo.url} alt="" className="h-4 w-auto object-contain brightness-0 invert" />}
+            {video.client}
+          </span>
+        ) : (
+          <span className="text-xs md:text-sm text-neutral-300 leading-snug">{video.kicker}</span>
+        )}
+      </span>
+    </motion.button>
+  );
+};
 
 export const Proof = () => {
   const [active, setActive] = useState(null);
   return (
-    <section className="mb-12 md:mb-16">
-      <Heading sub="Des exemples de nos tournages, en format vertical. Regardez, puis choisissez votre abonnement.">Regardez ce que vous recevez</Heading>
-      <div className="relative bg-white rounded-2xl md:rounded-[2rem] shadow-sm overflow-hidden px-3 md:px-10 pt-10 pb-8 md:pt-16 md:pb-16">
-        {BUBBLES.map((b, i) => (
-          <motion.span
-            key={i} aria-hidden="true"
-            className={`absolute rounded-full bg-neutral-100 pointer-events-none ${b.c}`}
-            animate={{ y: [0, -22, 0], x: [0, b.dx, 0] }}
-            transition={{ duration: b.d, repeat: Infinity, ease: "easeInOut" }}
-          />
+    <section className="mb-12 md:mb-16 bg-white rounded-2xl md:rounded-[2rem] shadow-sm py-12 md:py-20 px-4">
+      <motion.div className="flex flex-col items-center text-center mb-8 md:mb-12" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} variants={staggerContainer}>
+        <motion.h2 className="font-light text-xl md:text-3xl uppercase tracking-[0.15em] md:tracking-[0.2em] text-neutral-900" variants={fadeInUp}>Ce que ça donne</motion.h2>
+        <motion.div className="h-[2px] bg-neutral-900 mt-4" variants={{ hidden: { width: 0 }, visible: { width: 64, transition: { duration: 1 } } }} />
+        <motion.p className="mt-5 max-w-xl text-sm md:text-base text-neutral-600 leading-relaxed" variants={fadeInUp}>
+          Du tournage sur place à la vidéo prête à publier : voici ce que nos clients reçoivent.
+        </motion.p>
+      </motion.div>
+      <div className="flex gap-4 md:gap-6 items-start overflow-x-auto md:overflow-visible md:flex-wrap md:justify-center snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-4 px-[19%] sm:px-4 sm:mx-0 sm:justify-center sm:flex-wrap pb-2">
+        {SHOWCASE.map((v, i) => (
+          <VideoCard key={v.vimeoId} video={v} index={i} onOpen={() => setActive(v)} />
         ))}
-        <ul className="relative flex items-center justify-center gap-3 md:gap-10">
-          {SHOWCASE.map((v, i) => {
-            const f = FLOAT[i];
-            const mid = i === 1;
-            const logo = LOGOS.find((l) => l.name === v.logo);
-            return (
-              <motion.li
-                key={v.vimeoId}
-                className={`${f.size} ${mid ? "z-10" : ""}`}
-                initial={{ opacity: 0, y: 70 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ delay: f.delay, duration: 0.9, ease: "easeOut" }}
-              >
-                <motion.div
-                  animate={{ y: [0, mid ? -16 : -11, 0], rotate: [-f.rot, f.rot, -f.rot] }}
-                  transition={{ duration: f.dur, repeat: Infinity, ease: "easeInOut", delay: f.delay }}
-                >
-                  <button type="button" onClick={() => setActive(v)} aria-label={`Regarder : ${v.title}`} className="group block w-full text-left">
-                    <span className={`relative block overflow-hidden rounded-2xl md:rounded-3xl transition-transform duration-500 group-hover:scale-[1.03] ${mid ? "shadow-[0_30px_60px_-12px_rgba(0,0,0,0.35)] md:scale-110" : "shadow-[0_18px_40px_-14px_rgba(0,0,0,0.3)]"}`}>
-                      <img src={v.thumbnail} alt="" loading="lazy" className="w-full aspect-[9/16] object-cover" />
-                      <span className="absolute inset-0 bg-black/10 group-hover:bg-black/25 transition-colors" />
-                      <span className="absolute inset-0 flex items-center justify-center">
-                        <span className={`${mid ? "w-14 h-14" : "w-10 h-10 md:w-12 md:h-12"} rounded-full bg-white/90 text-neutral-900 flex items-center justify-center shadow-lg`}>
-                          <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 ml-0.5" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
-                        </span>
-                      </span>
-                    </span>
-                    <span className={`block text-center ${mid ? "mt-5 md:mt-12" : "mt-3"}`}>
-                      <span className="block text-[0.5rem] md:text-[0.6rem] uppercase tracking-widest text-neutral-400 font-bold">{v.kicker}</span>
-                      <span className="block text-[0.65rem] md:text-sm text-neutral-900 leading-snug mt-0.5">{v.title}</span>
-                      {v.client && (
-                        <span className="flex items-center justify-center gap-2 mt-1.5 text-[0.55rem] md:text-xs text-neutral-500">
-                          {logo && <img src={logo.url} alt="" className="h-4 md:h-5 w-auto object-contain" />}
-                          {v.client}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                </motion.div>
-              </motion.li>
-            );
-          })}
-        </ul>
       </div>
       <VimeoModal isOpen={!!active} onClose={() => setActive(null)} videoId={active?.vimeoId} videoHash={active?.vimeoHash} vertical />
     </section>

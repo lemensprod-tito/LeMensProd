@@ -3,6 +3,18 @@
 
 export const PLANS = [
   {
+    id: "presentation",
+    title: "Présentation",
+    price: 450,
+    desc: "Une vidéo qui présente votre activité, chaque mois.",
+    features: [
+      "1 h 30 de tournage sur place",
+      "1 vidéo de présentation de 45 à 60 s",
+      "Sous-titres et musique libre de droits",
+      "Chaque mois, vous pouvez remplacer la vidéo par un autre sujet (toujours une seule vidéo)",
+    ],
+  },
+  {
     id: "visibilite",
     title: "Visibilité",
     price: 650,

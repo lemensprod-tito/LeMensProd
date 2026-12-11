@@ -106,14 +106,14 @@ export default function Commencer() {
         <span className="text-[0.65rem] md:text-xs font-bold uppercase tracking-widest text-neutral-600">Paiement sécurisé par Stripe</span>
       </header>
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 md:px-8 pb-16">
+      <main className="flex-1 w-full max-w-[1400px] mx-auto px-4 md:px-8 pb-16">
         <p className="mb-8 rounded-xl border border-neutral-300 px-4 py-2.5 text-xs text-neutral-500">
           Maquette de démonstration : paiement, e-mail, adresse IP et code sont simulés. Rien n'est envoyé ni enregistré.
         </p>
 
         {step < 5 && <Stepper step={step} />}
 
-        <div className={step < 5 ? "grid lg:grid-cols-[minmax(0,1fr)_21rem] gap-8 lg:gap-12 items-start" : ""}>
+        <div className={step < 5 ? "grid lg:grid-cols-[minmax(0,1fr)_19rem] gap-8 lg:gap-12 items-start" : ""}>
           {step < 5 && <div className="lg:order-last lg:sticky lg:top-6"><Recap plan={plan} qty={qty} monthly={monthly} /></div>}
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="min-w-0">
 
@@ -121,7 +121,7 @@ export default function Commencer() {
           <section>
             <Title sub={`Un tournage professionnel chez vous, puis des vidéos prêtes à publier chaque mois. Engagement de ${COMMITMENT_MONTHS} mois, puis mois par mois.`}>Votre abonnement vidéo</Title>
             <Reassurance />
-            <div className="grid md:grid-cols-2 gap-4 mb-6" role="radiogroup" aria-label="Offre">
+            <div className="grid md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-4 mb-6" role="radiogroup" aria-label="Offre">
               {PLANS.map((p) => {
                 const on = p.id === planId;
                 return (
@@ -131,7 +131,7 @@ export default function Commencer() {
                     role="radio"
                     aria-checked={on}
                     onClick={() => setPlanId(p.id)}
-                    className={`relative text-left p-6 md:p-8 rounded-2xl md:rounded-[2rem] transition ${on ? "bg-neutral-900 text-white shadow-2xl" : `${glass} hover:shadow-md`}`}
+                    className={`relative text-left p-6 md:p-6 xl:p-7 rounded-2xl md:rounded-[2rem] transition ${on ? "bg-neutral-900 text-white shadow-2xl" : `${glass} hover:shadow-md`}`}
                   >
                     {p.badge && <span className="absolute top-0 left-6 -translate-y-1/2 bg-white text-neutral-900 whitespace-nowrap px-4 py-1.5 rounded-full text-[0.65rem] font-bold uppercase tracking-widest shadow-md">{p.badge}</span>}
                     <h2 className="text-2xl md:text-3xl font-light tracking-tight">{p.title}</h2>
@@ -168,7 +168,6 @@ export default function Commencer() {
               <p className="text-lg">Total : <strong>{eur(monthly)}</strong> / mois <span className="text-neutral-500 text-sm">× {COMMITMENT_MONTHS} mois = {eur(monthly * COMMITMENT_MONTHS)}</span></p>
               <button className={btn} onClick={() => go(1)}>Continuer</button>
             </div>
-            <p className="text-xs text-neutral-400 mt-4">La vidéo de présentation à 450 € (sans engagement) se commande à part.</p>
             <Proof />
             <HowItWorks />
             <Logos />

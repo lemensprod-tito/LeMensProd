@@ -6,7 +6,6 @@ export default {
       fontFamily: {
         poppins: ["Poppins", "sans-serif"],
         yellowtail: ["Yellowtail", "cursive"],
-        fraunces: ["Fraunces", "serif"],
       },
       // 1. On définit les étapes de l'animation (Keyframes)
       keyframes: {

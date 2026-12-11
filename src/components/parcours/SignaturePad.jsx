@@ -61,9 +61,9 @@ export default function SignaturePad({ onChange }) {
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
-        className="w-full h-40 rounded-xl bg-white touch-none cursor-crosshair"
+        className="w-full h-40 rounded-xl bg-white border border-neutral-300 touch-none cursor-crosshair"
       />
-      <button type="button" onClick={clear} className="mt-2 text-xs text-white/60 underline hover:text-white">
+      <button type="button" onClick={clear} className="mt-2 text-xs text-neutral-500 underline hover:text-neutral-900">
         Effacer et recommencer
       </button>
     </div>

@@ -73,3 +73,15 @@ export const Offre = (p) => (
     <TotalBar plan={p.plan} monthly={p.monthly} onNext={p.onNext} />
   </section>
 );
+
+// Version intégrée à la page des offres : le pack est déjà choisi et présenté plus haut, on ne garde que les options.
+export const OffreEmbedded = ({ plan, qty, setQ, monthly, onNext }) => (
+  <section className="pb-8">
+    <Title sub={`Engagement de ${COMMITMENT_MONTHS} mois, puis mois par mois. Vous pouvez ajouter des options si besoin.`}>{`Pack ${plan.title}`}</Title>
+    <Options qty={qty} setQ={setQ} />
+    <div className="flex items-center justify-between gap-4 flex-wrap">
+      <p className="text-sm md:text-base"><strong>{eur(monthly)}</strong> / mois <span className="text-neutral-500">× {COMMITMENT_MONTHS} mois = {eur(monthly * COMMITMENT_MONTHS)}</span></p>
+      <button className={`${btn} !w-auto !px-10`} onClick={onNext}>Continuer</button>
+    </div>
+  </section>
+);

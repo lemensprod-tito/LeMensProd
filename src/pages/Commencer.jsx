@@ -1,9 +1,9 @@
 // src/pages/Commencer.jsx
 // Parcours client /commencer : offre → infos → contrat → signature → paiement.
 // MAQUETTE : paiement, e-mail, IP et code sont simulés. Aucune donnée n'est envoyée.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Contrat from "../components/parcours/Contrat";
-import { Offre } from "../components/parcours/Offre";
+import { Offre, OffreEmbedded } from "../components/parcours/Offre";
 import { Title, glass, btn, label } from "../components/parcours/ui";
 import Recap from "../components/parcours/Recap";
 import { motion } from "framer-motion";
@@ -52,9 +52,9 @@ const validate = (d) => {
   return e;
 };
 
-export default function Commencer() {
+export default function Commencer({ embedded = false, initialPlanId = "visibilite" }) {
   const [step, setStep] = useState(0);
-  const [planId, setPlanId] = useState("visibilite");
+  const [planId, setPlanId] = useState(initialPlanId);
   const [qty, setQty] = useState({ short: 0, pub: 0 });
   const [data, setData] = useState(EMPTY);
   const [errors, setErrors] = useState({});
@@ -67,6 +67,8 @@ export default function Commencer() {
   const [paid, setPaid] = useState(false);
   const [slot, setSlot] = useState(null);
 
+  useEffect(() => { if (embedded) root.current?.scrollIntoView({ behavior: "smooth" }); }, [embedded]);
+
   useEffect(() => { // retour de la page de paiement Stripe
     const r = new URLSearchParams(location.search).get("paiement");
     if (r === "ok") { setPaid(true); setStep(6); }
@@ -74,7 +76,8 @@ export default function Commencer() {
 
   const plan = PLANS.find((p) => p.id === planId);
   const monthly = monthlyTotal(plan, qty);
-  const go = (n) => { setStep(n); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const root = useRef(null);
+  const go = (n) => { setStep(n); if (embedded) root.current?.scrollIntoView({ behavior: "smooth" }); else window.scrollTo({ top: 0, behavior: "smooth" }); };
   const set = (k) => (e) => setData((d) => ({ ...d, [k]: e.target.value }));
   const setQ = (id, delta) => setQty((q) => ({ ...q, [id]: Math.min(5, Math.max(0, q[id] + delta)) }));
 
@@ -113,13 +116,15 @@ export default function Commencer() {
   const canSign = SKIP_CHECKS || (agreed && sigImage && otp === DEMO_CODE);
 
   return (
-    <div className="min-h-screen bg-neutral-100 font-sans text-neutral-900 flex flex-col">
+    <div ref={root} id={embedded ? "commencer" : undefined} className={`bg-neutral-100 font-sans text-neutral-900 flex flex-col ${embedded ? "scroll-mt-4" : "min-h-screen"}`}>
+      {!embedded && (
       <header className="flex items-center justify-between px-4 md:px-[2vw] py-5 md:py-6">
         <a href="/" aria-label="Lemen's Prod, accueil"><img src="/img/Logo.webp" alt="Lemen's Prod" className="h-12 md:h-14 w-auto" /></a>
         <span className="text-[0.65rem] md:text-xs font-bold uppercase tracking-widest text-neutral-600">Paiement sécurisé par Stripe</span>
       </header>
+      )}
 
-      <main className="flex-1 w-full max-w-[1400px] mx-auto px-4 md:px-8 pb-16">
+      <main className={`flex-1 w-full max-w-[1400px] mx-auto px-4 md:px-8 ${embedded ? "pt-10 pb-16" : "pb-16"}`}>
         <p className="mb-8 rounded-xl border border-neutral-300 px-4 py-2.5 text-xs text-neutral-500">
           Maquette de démonstration : paiement, e-mail, adresse IP et code sont simulés. Rien n'est envoyé ni enregistré.
         </p>
@@ -130,7 +135,7 @@ export default function Commencer() {
           {step >= 1 && step < 6 && <div className="lg:order-last lg:sticky lg:top-6"><Recap plan={plan} qty={qty} monthly={monthly} slot={slot} /></div>}
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="min-w-0">
 
-        {step === 0 && <Offre {...offre} />}
+        {step === 0 && (embedded ? <OffreEmbedded {...offre} /> : <Offre {...offre} />)}
 
         {step === 1 && (
           <form onSubmit={submitInfos} noValidate>
@@ -239,9 +244,9 @@ export default function Commencer() {
         </div>
       </main>
 
-      <footer className="bg-neutral-900 text-neutral-500 py-8 px-4 text-center text-xs">
+      {!embedded && (<footer className="bg-neutral-900 text-neutral-500 py-8 px-4 text-center text-xs">
         © 2026 Lemen's Prod · Paris, France
-      </footer>
+      </footer>)}
     </div>
   );
 }

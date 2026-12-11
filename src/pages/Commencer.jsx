@@ -1,9 +1,9 @@
 // src/pages/Commencer.jsx
 // Parcours client /commencer : offre → infos → contrat → signature → paiement.
 // MAQUETTE : paiement, e-mail, IP et code sont simulés. Aucune donnée n'est envoyée.
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Contrat from "../components/parcours/Contrat";
-import { OffreV1, OffreV2, OffreV3 } from "../components/parcours/Offre";
+import { Offre } from "../components/parcours/Offre";
 import { Title, glass, btn, label } from "../components/parcours/ui";
 import Recap from "../components/parcours/Recap";
 import { motion } from "framer-motion";
@@ -51,15 +51,7 @@ const validate = (d) => {
   return e;
 };
 
-const readVariant = () => (/^#v([123])$/.exec(window.location.hash) || [0, 1])[1] * 1;
-
 export default function Commencer() {
-  const [variant, setVariant] = useState(readVariant);
-  useEffect(() => {
-    const on = () => setVariant(readVariant());
-    window.addEventListener("hashchange", on);
-    return () => window.removeEventListener("hashchange", on);
-  }, []);
   const [step, setStep] = useState(0);
   const [planId, setPlanId] = useState("visibilite");
   const [qty, setQty] = useState({ short: 0, pub: 0 });
@@ -113,22 +105,13 @@ export default function Commencer() {
           Maquette de démonstration : paiement, e-mail, adresse IP et code sont simulés. Rien n'est envoyé ni enregistré.
         </p>
 
-        {step === 0 && (
-          <div className="mb-6 flex items-center gap-2 text-xs text-neutral-500">
-            <span className="uppercase tracking-widest font-bold">Aperçu · présentation</span>
-            {[1, 2, 3].map((n) => (
-              <a key={n} href={`#v${n}`} className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${variant === n ? "bg-neutral-900 text-white" : "bg-white text-neutral-600 hover:bg-neutral-200"}`}>{n}</a>
-            ))}
-          </div>
-        )}
-
         {step < 5 && <Stepper step={step} />}
 
         <div className={step >= 1 && step < 5 ? "grid lg:grid-cols-[minmax(0,1fr)_19rem] gap-8 lg:gap-12 items-start" : ""}>
           {step >= 1 && step < 5 && <div className="lg:order-last lg:sticky lg:top-6"><Recap plan={plan} qty={qty} monthly={monthly} /></div>}
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="min-w-0">
 
-        {step === 0 && (variant === 2 ? <OffreV2 {...offre} /> : variant === 3 ? <OffreV3 {...offre} /> : <OffreV1 {...offre} />)}
+        {step === 0 && <Offre {...offre} />}
 
         {step === 1 && (
           <form onSubmit={submitInfos} noValidate>

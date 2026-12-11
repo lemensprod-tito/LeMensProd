@@ -43,13 +43,10 @@ const Heading = ({ children, sub }) => (
 // Carte vidéo : même rendu que « Ce que ça donne » sur le site. En plus : noir et blanc tant que le curseur
 // n'est pas dessus, couleur au survol (uniquement sur les écrans avec souris : sur téléphone, toujours en couleur).
 // 3 variantes de l'état « au repos » (la couleur complète revient au survol).
-const FILTERS = {
-  1: { name: "Couleurs adoucies", img: "[@media(hover:hover)]:saturate-[0.35] [@media(hover:hover)]:brightness-[1.06] [@media(hover:hover)]:group-hover:saturate-100 [@media(hover:hover)]:group-hover:brightness-100", veil: false },
-  2: { name: "Voile blanc léger", img: "[@media(hover:hover)]:saturate-[0.6] [@media(hover:hover)]:group-hover:saturate-100", veil: true },
-  3: { name: "Teinte douce", img: "[@media(hover:hover)]:sepia-[0.35] [@media(hover:hover)]:saturate-[0.6] [@media(hover:hover)]:brightness-[1.05] [@media(hover:hover)]:contrast-[0.95] [@media(hover:hover)]:group-hover:sepia-0 [@media(hover:hover)]:group-hover:saturate-100 [@media(hover:hover)]:group-hover:brightness-100 [@media(hover:hover)]:group-hover:contrast-100", veil: false },
-};
+// Au repos : couleurs adoucies ; la couleur complète revient au survol (écrans avec souris seulement).
+const REST = "[@media(hover:hover)]:saturate-[0.35] [@media(hover:hover)]:brightness-[1.06] [@media(hover:hover)]:group-hover:saturate-100 [@media(hover:hover)]:group-hover:brightness-100";
 
-const VideoCard = ({ video, index, onOpen, filter }) => {
+const VideoCard = ({ video, index, onOpen }) => {
   const logo = LOGOS.find((l) => l.name === video.logo);
   return (
     <motion.button
@@ -66,9 +63,8 @@ const VideoCard = ({ video, index, onOpen, filter }) => {
         src={video.thumbnail}
         alt={video.title}
         loading="lazy"
-        className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 group-hover:scale-105 ${filter.img}`}
+        className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 group-hover:scale-105 ${REST}`}
       />
-      {filter.veil && <span className="absolute inset-0 hidden [@media(hover:hover)]:block bg-white/40 transition-opacity duration-500 group-hover:opacity-0" />}
       <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
       <span className="absolute inset-0 flex items-center justify-center">
         <span className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-white/90 text-neutral-900 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
@@ -92,7 +88,6 @@ const VideoCard = ({ video, index, onOpen, filter }) => {
 
 export const Proof = () => {
   const [active, setActive] = useState(null);
-  const [f, setF] = useState(1);
   return (
     <section className="mb-12 md:mb-16 bg-white rounded-2xl md:rounded-[2rem] shadow-sm py-12 md:py-20 px-4">
       <motion.div className="flex flex-col items-center text-center mb-8 md:mb-12" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} variants={staggerContainer}>
@@ -102,16 +97,9 @@ export const Proof = () => {
           Du tournage sur place à la vidéo prête à publier : voici ce que nos clients reçoivent.
         </motion.p>
       </motion.div>
-      <div className="flex items-center justify-center gap-2 mb-6 text-xs text-neutral-500">
-        <span className="uppercase tracking-widest font-bold">Aperçu · filtre</span>
-        {[1, 2, 3].map((n) => (
-          <button key={n} type="button" onClick={() => setF(n)} className={`px-3 h-8 rounded-full font-bold ${f === n ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"}`}>{n}</button>
-        ))}
-        <span className="hidden sm:inline">{FILTERS[f].name}</span>
-      </div>
       <div className="flex gap-4 md:gap-6 items-start overflow-x-auto md:overflow-visible md:flex-wrap md:justify-center snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-4 px-[19%] sm:px-4 sm:mx-0 sm:justify-center sm:flex-wrap pb-2">
         {SHOWCASE.map((v, i) => (
-          <VideoCard key={v.vimeoId} video={v} index={i} onOpen={() => setActive(v)} filter={FILTERS[f]} />
+          <VideoCard key={v.vimeoId} video={v} index={i} onOpen={() => setActive(v)} />
         ))}
       </div>
       <VimeoModal isOpen={!!active} onClose={() => setActive(null)} videoId={active?.vimeoId} videoHash={active?.vimeoHash} vertical />

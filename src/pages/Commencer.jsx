@@ -1,23 +1,20 @@
 // src/pages/Commencer.jsx
 // Parcours client /commencer : offre → infos → contrat → signature → paiement.
 // MAQUETTE : paiement, e-mail, IP et code sont simulés. Aucune donnée n'est envoyée.
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Contrat from "../components/parcours/Contrat";
+import { OffreV1, OffreV2, OffreV3 } from "../components/parcours/Offre";
+import { Title, glass, btn, label } from "../components/parcours/ui";
 import Recap from "../components/parcours/Recap";
-import { Reassurance, Proof, HowItWorks, Logos, Faq } from "../components/parcours/Infos";
 import { motion } from "framer-motion";
-import { staggerContainer, fadeInUp, widthReveal } from "../config/animations";
 import SignaturePad from "../components/parcours/SignaturePad";
 import { PLANS, OPTIONS, LEGAL_FORMS, COMMITMENT_MONTHS, monthlyTotal, eur, isSiret, isEmail, isPhone } from "../config/parcours";
 
 const STEPS = ["Offre", "Vos infos", "Contrat", "Signature", "Paiement"];
 const DEMO_CODE = "123456";
 
-const glass = "bg-white rounded-2xl md:rounded-[2rem] shadow-sm";
-const btn = "w-full md:w-auto px-10 py-4 rounded-xl md:rounded-2xl bg-neutral-900 text-white font-bold uppercase tracking-widest text-[0.65rem] md:text-xs transition hover:bg-neutral-700 active:scale-[0.98] disabled:opacity-30 disabled:cursor-not-allowed";
 const btnGhost = "px-8 py-4 rounded-xl md:rounded-2xl border border-neutral-300 text-neutral-700 font-bold uppercase tracking-widest text-[0.65rem] md:text-xs active:scale-[0.98] hover:bg-neutral-200 transition";
 const input = "w-full bg-transparent border-b border-neutral-300 py-3 text-neutral-900 placeholder-neutral-400 focus:border-black focus:outline-none transition-colors text-base";
-const label = "block text-[0.65rem] md:text-xs text-neutral-500 uppercase tracking-widest font-bold";
 
 const item = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
 
@@ -27,14 +24,6 @@ const Field = ({ label: text, error, children }) => (
     {children}
     {error && <span className="block text-xs text-red-600 mt-1">{error}</span>}
   </motion.label>
-);
-
-const Title = ({ children, sub }) => (
-  <motion.div className="mb-8 md:mb-10" initial="hidden" animate="visible" variants={staggerContainer}>
-    <motion.h1 className="font-light text-2xl md:text-4xl uppercase tracking-[0.15em] md:tracking-[0.2em] text-neutral-900" variants={fadeInUp}>{children}</motion.h1>
-    <motion.div className="h-[2px] bg-neutral-900 mt-4 md:mt-6" variants={widthReveal} />
-    {sub && <motion.p className="mt-5 text-sm md:text-base text-neutral-600 max-w-xl" variants={fadeInUp}>{sub}</motion.p>}
-  </motion.div>
 );
 
 const Stepper = ({ step }) => (
@@ -62,7 +51,15 @@ const validate = (d) => {
   return e;
 };
 
+const readVariant = () => (/^#v([123])$/.exec(window.location.hash) || [0, 1])[1] * 1;
+
 export default function Commencer() {
+  const [variant, setVariant] = useState(readVariant);
+  useEffect(() => {
+    const on = () => setVariant(readVariant());
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
   const [step, setStep] = useState(0);
   const [planId, setPlanId] = useState("visibilite");
   const [qty, setQty] = useState({ short: 0, pub: 0 });
@@ -81,6 +78,8 @@ export default function Commencer() {
   const go = (n) => { setStep(n); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const set = (k) => (e) => setData((d) => ({ ...d, [k]: e.target.value }));
   const setQ = (id, delta) => setQty((q) => ({ ...q, [id]: Math.min(5, Math.max(0, q[id] + delta)) }));
+
+  const offre = { plan, planId, setPlanId, qty, setQ, monthly, onNext: () => go(1) };
 
   const submitInfos = (e) => {
     e.preventDefault();
@@ -114,74 +113,22 @@ export default function Commencer() {
           Maquette de démonstration : paiement, e-mail, adresse IP et code sont simulés. Rien n'est envoyé ni enregistré.
         </p>
 
+        {step === 0 && (
+          <div className="mb-6 flex items-center gap-2 text-xs text-neutral-500">
+            <span className="uppercase tracking-widest font-bold">Aperçu · présentation</span>
+            {[1, 2, 3].map((n) => (
+              <a key={n} href={`#v${n}`} className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${variant === n ? "bg-neutral-900 text-white" : "bg-white text-neutral-600 hover:bg-neutral-200"}`}>{n}</a>
+            ))}
+          </div>
+        )}
+
         {step < 5 && <Stepper step={step} />}
 
-        <div className={step < 5 ? "grid lg:grid-cols-[minmax(0,1fr)_19rem] gap-8 lg:gap-12 items-start" : ""}>
-          {step < 5 && <div className="lg:order-last lg:sticky lg:top-6"><Recap plan={plan} qty={qty} monthly={monthly} /></div>}
+        <div className={step >= 1 && step < 5 ? "grid lg:grid-cols-[minmax(0,1fr)_19rem] gap-8 lg:gap-12 items-start" : ""}>
+          {step >= 1 && step < 5 && <div className="lg:order-last lg:sticky lg:top-6"><Recap plan={plan} qty={qty} monthly={monthly} /></div>}
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="min-w-0">
 
-        {step === 0 && (
-          <section>
-            <Title sub={`Un tournage professionnel chez vous, puis des vidéos prêtes à publier chaque mois. Engagement de ${COMMITMENT_MONTHS} mois, puis mois par mois.`}>Votre abonnement vidéo</Title>
-            <Reassurance />
-            <div className="grid md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-4 mb-6" role="radiogroup" aria-label="Offre">
-              {PLANS.map((p, i) => {
-                const on = p.id === planId;
-                return (
-                  <motion.button
-                    key={p.id}
-                    type="button"
-                    role="radio"
-                    initial={{ opacity: 0, y: 50 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 + i * 0.15, duration: 0.8, ease: "easeOut" }}
-                    whileHover={{ y: -4 }}
-                    whileTap={{ scale: 0.98 }}
-                    aria-checked={on}
-                    onClick={() => setPlanId(p.id)}
-                    className={`relative text-left p-6 md:p-6 xl:p-7 rounded-2xl md:rounded-[2rem] transition ${on ? "bg-neutral-900 text-white shadow-2xl" : `${glass} hover:shadow-md`}`}
-                  >
-                    {p.badge && <span className="absolute top-0 left-6 -translate-y-1/2 bg-white text-neutral-900 whitespace-nowrap px-4 py-1.5 rounded-full text-[0.65rem] font-bold uppercase tracking-widest shadow-md">{p.badge}</span>}
-                    <h2 className="text-2xl md:text-3xl font-light tracking-tight">{p.title}</h2>
-                    <p className={`text-sm mt-1 mb-5 ${on ? "text-neutral-400" : "text-neutral-500"}`}>{p.desc}</p>
-                    <p className="flex items-baseline gap-1 mb-6"><span className="text-4xl md:text-5xl font-light tracking-tight">{p.price}</span><span className="text-xl font-light">€</span><span className={`text-sm ml-1 ${on ? "text-neutral-400" : "text-neutral-500"}`}>/ mois</span></p>
-                    <ul className="space-y-3">
-                      {p.features.map((f) => (
-                        <li key={f} className="flex items-start gap-3 text-sm">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5 shrink-0" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
-                          <span className={on ? "text-neutral-300" : "text-neutral-600"}>{f}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </motion.button>
-                );
-              })}
-            </div>
-
-            <div className={`${glass} p-5 mb-6`}>
-              <h2 className={`${label} mb-3`}>Options (par mois)</h2>
-              {OPTIONS.map((o) => (
-                <div key={o.id} className="flex items-center justify-between py-2">
-                  <span className="text-sm">{o.label} <span className="text-neutral-500">+ {eur(o.price)}</span></span>
-                  <span className="flex items-center gap-3">
-                    <button type="button" aria-label={`Retirer : ${o.label}`} onClick={() => setQ(o.id, -1)} className="w-9 h-9 rounded-full border border-neutral-300 text-lg hover:bg-neutral-200">−</button>
-                    <span className="w-4 text-center" aria-live="polite">{qty[o.id]}</span>
-                    <button type="button" aria-label={`Ajouter : ${o.label}`} onClick={() => setQ(o.id, 1)} className="w-9 h-9 rounded-full border border-neutral-300 text-lg hover:bg-neutral-200">+</button>
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <p className="text-lg">Total : <strong>{eur(monthly)}</strong> / mois <span className="text-neutral-500 text-sm">× {COMMITMENT_MONTHS} mois = {eur(monthly * COMMITMENT_MONTHS)}</span></p>
-              <button className={btn} onClick={() => go(1)}>Continuer</button>
-            </div>
-            <Proof />
-            <HowItWorks />
-            <Logos />
-            <Faq />
-          </section>
-        )}
+        {step === 0 && (variant === 2 ? <OffreV2 {...offre} /> : variant === 3 ? <OffreV3 {...offre} /> : <OffreV1 {...offre} />)}
 
         {step === 1 && (
           <form onSubmit={submitInfos} noValidate>

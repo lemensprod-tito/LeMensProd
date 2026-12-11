@@ -1,7 +1,7 @@
 // src/pages/Commencer.jsx
 // Parcours client /commencer : offre → infos → contrat → signature → paiement.
 // MAQUETTE : paiement, e-mail, IP et code sont simulés. Aucune donnée n'est envoyée.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Contrat from "../components/parcours/Contrat";
 import { Offre } from "../components/parcours/Offre";
 import { Title, glass, btn, label } from "../components/parcours/ui";
@@ -67,6 +67,11 @@ export default function Commencer() {
   const [paid, setPaid] = useState(false);
   const [slot, setSlot] = useState(null);
 
+  useEffect(() => { // retour de la page de paiement Stripe
+    const r = new URLSearchParams(location.search).get("paiement");
+    if (r === "ok") { setPaid(true); setStep(6); }
+  }, []);
+
   const plan = PLANS.find((p) => p.id === planId);
   const monthly = monthlyTotal(plan, qty);
   const go = (n) => { setStep(n); window.scrollTo({ top: 0, behavior: "smooth" }); };
@@ -88,9 +93,21 @@ export default function Commencer() {
     go(5);
   };
 
-  const pay = () => {
+  const simulatePay = () => { setPaying(false); setPaid(true); setStep(6); window.scrollTo({ top: 0 }); };
+
+  // Paiement réel : le serveur crée la session Stripe, puis on redirige vers la page de paiement Stripe.
+  const pay = async () => {
     setPaying(true);
-    setTimeout(() => { setPaying(false); setPaid(true); setStep(6); window.scrollTo({ top: 0 }); }, 1400);
+    try {
+      const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planId, qty, email: data.email, company: data.company }) });
+      const { url } = await res.json();
+      if (!url) throw new Error("pas d'URL");
+      window.location.href = url;
+    } catch {
+      // Mode maquette (pas de serveur ou clés absentes) : on simule. En production, on affiche une erreur.
+      if (SKIP_CHECKS) setTimeout(simulatePay, 1000);
+      else { setPaying(false); alert("Le paiement n'a pas pu démarrer. Réessayez ou contactez-nous."); }
+    }
   };
 
   const canSign = SKIP_CHECKS || (agreed && sigImage && otp === DEMO_CODE);

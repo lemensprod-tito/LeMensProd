@@ -11,8 +11,8 @@ const Brackets = ({ text }) =>
     ),
   );
 
-export default function Contrat({ plan, qty, data, signature }) {
-  const articles = buildContract({ plan, qty, data, signature });
+export default function Contrat({ plan, qty, data, slot, signature }) {
+  const articles = buildContract({ plan, qty, data, slot, signature });
   return (
     <motion.article initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.05 }} transition={{ duration: 0.8, ease: "easeOut" }} className="contract-print bg-white text-neutral-900 rounded-2xl md:rounded-[2rem] p-6 md:p-12 text-[0.85rem] leading-relaxed shadow-sm">
       <h2 className="font-light text-xl md:text-2xl uppercase tracking-[0.15em] mb-1">Contrat de prestation vidéo</h2>

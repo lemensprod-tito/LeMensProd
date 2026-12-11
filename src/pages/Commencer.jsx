@@ -7,10 +7,11 @@ import { Offre } from "../components/parcours/Offre";
 import { Title, glass, btn, label } from "../components/parcours/ui";
 import Recap from "../components/parcours/Recap";
 import { motion } from "framer-motion";
+import DatePicker from "../components/parcours/DatePicker";
 import SignaturePad from "../components/parcours/SignaturePad";
-import { PLANS, OPTIONS, LEGAL_FORMS, COMMITMENT_MONTHS, monthlyTotal, eur, isSiret, isEmail, isPhone } from "../config/parcours";
+import { PLANS, OPTIONS, LEGAL_FORMS, COMMITMENT_MONTHS, monthlyTotal, eur, slotLabel, isSiret, isEmail, isPhone } from "../config/parcours";
 
-const STEPS = ["Offre", "Vos infos", "Contrat", "Signature", "Paiement"];
+const STEPS = ["Offre", "Vos infos", "Date", "Contrat", "Signature", "Paiement"];
 const DEMO_CODE = "123456";
 
 const btnGhost = "px-8 py-4 rounded-xl md:rounded-2xl border border-neutral-300 text-neutral-700 font-bold uppercase tracking-widest text-[0.65rem] md:text-xs active:scale-[0.98] hover:bg-neutral-200 transition";
@@ -64,6 +65,7 @@ export default function Commencer() {
   const [signature, setSignature] = useState(null);
   const [paying, setPaying] = useState(false);
   const [paid, setPaid] = useState(false);
+  const [slot, setSlot] = useState(null);
 
   const plan = PLANS.find((p) => p.id === planId);
   const monthly = monthlyTotal(plan, qty);
@@ -83,12 +85,12 @@ export default function Commencer() {
   const sign = () => {
     const at = new Date().toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "medium" });
     setSignature({ image: sigImage, at, ip: "relevée par le serveur (valeur simulée : 203.0.113.42)" });
-    go(4);
+    go(5);
   };
 
   const pay = () => {
     setPaying(true);
-    setTimeout(() => { setPaying(false); setPaid(true); setStep(5); window.scrollTo({ top: 0 }); }, 1400);
+    setTimeout(() => { setPaying(false); setPaid(true); setStep(6); window.scrollTo({ top: 0 }); }, 1400);
   };
 
   const canSign = agreed && sigImage && otp === DEMO_CODE;
@@ -105,10 +107,10 @@ export default function Commencer() {
           Maquette de démonstration : paiement, e-mail, adresse IP et code sont simulés. Rien n'est envoyé ni enregistré.
         </p>
 
-        {step < 5 && <Stepper step={step} />}
+        {step < 6 && <Stepper step={step} />}
 
-        <div className={step >= 1 && step < 5 ? "grid lg:grid-cols-[minmax(0,1fr)_19rem] gap-8 lg:gap-12 items-start" : ""}>
-          {step >= 1 && step < 5 && <div className="lg:order-last lg:sticky lg:top-6"><Recap plan={plan} qty={qty} monthly={monthly} /></div>}
+        <div className={step >= 1 && step < 6 ? "grid lg:grid-cols-[minmax(0,1fr)_19rem] gap-8 lg:gap-12 items-start" : ""}>
+          {step >= 1 && step < 6 && <div className="lg:order-last lg:sticky lg:top-6"><Recap plan={plan} qty={qty} monthly={monthly} slot={slot} /></div>}
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="min-w-0">
 
         {step === 0 && <Offre {...offre} />}
@@ -139,19 +141,26 @@ export default function Commencer() {
 
         {step === 2 && (
           <section>
+            <Title sub="Choisissez la date de votre tournage. Elle est confirmée au paiement de la première mensualité.">Date du tournage</Title>
+            <DatePicker plan={plan} slot={slot} setSlot={setSlot} onBack={() => go(1)} onNext={() => go(3)} />
+          </section>
+        )}
+
+        {step === 3 && (
+          <section>
             <Title sub="Relisez-le. Vous le signez à l'étape suivante, puis vous payez.">Votre contrat</Title>
-            <Contrat plan={plan} qty={qty} data={data} />
+            <Contrat plan={plan} qty={qty} data={data} slot={slot} />
             <div className="flex flex-col-reverse md:flex-row gap-3 justify-between mt-6">
-              <button className={btnGhost} onClick={() => go(1)}>Modifier mes infos</button>
+              <button className={btnGhost} onClick={() => go(2)}>Modifier la date</button>
               <div className="flex flex-col md:flex-row gap-3">
                 <button className={btnGhost} onClick={() => window.print()}>Télécharger en PDF</button>
-                <button className={btn} onClick={() => go(3)}>Passer à la signature</button>
+                <button className={btn} onClick={() => go(4)}>Passer à la signature</button>
               </div>
             </div>
           </section>
         )}
 
-        {step === 3 && (
+        {step === 4 && (
           <section>
             <Title sub="Trois gestes : cocher, signer, saisir le code reçu par e-mail.">Signature</Title>
             <div className={`${glass} p-5 md:p-6 space-y-6 mb-6`}>
@@ -179,13 +188,13 @@ export default function Commencer() {
               </div>
             </div>
             <div className="flex gap-3 justify-between">
-              <button className={btnGhost} onClick={() => go(2)}>Relire le contrat</button>
+              <button className={btnGhost} onClick={() => go(3)}>Relire le contrat</button>
               <button className={btn} disabled={!canSign} onClick={sign}>Signer le contrat</button>
             </div>
           </section>
         )}
 
-        {step === 4 && signature && (
+        {step === 5 && signature && (
           <section>
             <Title sub="Le paiement se fait sur la page sécurisée de Stripe.">Contrat signé</Title>
             <div className={`${glass} p-6 mb-6`}>
@@ -197,15 +206,15 @@ export default function Commencer() {
               <button className={btnGhost} onClick={() => window.print()}>Télécharger le contrat signé</button>
               <button className={btn} onClick={pay} disabled={paying}>{paying ? "Redirection vers Stripe…" : `Payer ${eur(monthly)} (simulé)`}</button>
             </div>
-            <div className="mt-8"><Contrat plan={plan} qty={qty} data={data} signature={signature} /></div>
+            <div className="mt-8"><Contrat plan={plan} qty={qty} data={data} slot={slot} signature={signature} /></div>
           </section>
         )}
 
-        {step === 5 && paid && (
+        {step === 6 && paid && (
           <section className={`${glass} p-8 text-center`}>
             <motion.p className="text-5xl mb-3 text-neutral-900" initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.2 }}>✓</motion.p>
             <h1 className="font-light text-2xl uppercase tracking-[0.15em] mb-4">Merci {data.name.split(" ")[0]}, c'est confirmé</h1>
-            <p className="text-neutral-600 text-sm mb-2">Le contrat signé va être envoyé à {data.email} et à Lemen's Prod. Nous vous contactons pour fixer la date du tournage.</p>
+            <p className="text-neutral-600 text-sm mb-2">Le contrat signé va être envoyé à {data.email} et à Lemen's Prod. Votre tournage est confirmé : {slot && slotLabel(slot)}.</p>
             <p className="text-xs text-neutral-900 font-semibold">Maquette : aucun e-mail ni paiement réel.</p>
           </section>
         )}

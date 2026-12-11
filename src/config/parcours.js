@@ -60,7 +60,7 @@ export const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 export const isPhone = (v) => v.replace(/[\s.\-+()]/g, "").length >= 9 && /^[\d\s.\-+()]+$/.test(v);
 
 // Les [crochets] sont des mentions légales à compléter par Lemen's Prod (rendues en surbrillance).
-export function buildContract({ plan, qty, data, signature }) {
+export function buildContract({ plan, qty, data, slot, signature }) {
   const monthly = monthlyTotal(plan, qty);
   const opts = OPTIONS.filter((o) => qty[o.id] > 0).map((o) => `${qty[o.id]} × ${o.label.toLowerCase()} (${eur(o.price)} par mois chacune)`);
   const client = `${data.company}, ${data.legalForm}, SIRET ${data.siret}, dont le siège est situé ${data.address}, représentée par ${data.name}, en qualité de ${data.role}`;
@@ -79,6 +79,7 @@ export function buildContract({ plan, qty, data, signature }) {
       paragraphs: [
         `Le Client souscrit au pack ${plan.title}, qui comprend, chaque mois :`,
         ...plan.features.map((f) => `• ${f}`),
+        slot ? `Le premier tournage est fixé le ${slotLabel(slot)}. Il est confirmé par le paiement de la première mensualité.` : "Le premier tournage est fixé d'un commun accord.",
         opts.length ? `Options retenues : ${opts.join(" ; ")}.` : "Aucune option n'est retenue à la signature.",
       ],
     },
@@ -127,3 +128,31 @@ export const SHOWCASE = [
   { vimeoId: "1249788946", thumbnail: "/img/local/1249788946.jpg", kicker: "Présentation d'établissement", title: "Vidéo présentation agent immobilier" },
   { vimeoId: "1249788779", thumbnail: "/img/local/1249788779.jpg", kicker: "Interview", title: "Interview face caméra" },
 ];
+
+// ───── Calendrier du tournage (MAQUETTE : disponibilités simulées) ─────
+// En vrai, les créneaux viendront de Google Agenda (libre/occupé) via une fonction côté serveur.
+export const SHOOT_MINUTES = { presentation: 90, visibilite: 120, expertise: 180 };
+const START_TIMES = ["09:00", "11:00", "14:00", "16:00"];
+export const LEAD_DAYS = 5; // délai minimum avant le premier tournage (hypothèse, à régler)
+export const MAX_DAYS = 90;
+
+const pad = (n) => String(n).padStart(2, "0");
+export const toISO = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addMin = (hhmm, min) => { const [h, m] = hhmm.split(":").map(Number); const t = h * 60 + m + min; return `${pad(Math.floor(t / 60))}:${pad(t % 60)}`; };
+const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+
+// Créneaux d'une journée pour un pack : fin avant 19 h, un tiers environ simulé comme « complet ».
+export function slotsFor(planId, iso) {
+  const d = new Date(`${iso}T12:00`);
+  if (d.getDay() === 0 || d.getDay() === 6) return [];
+  return START_TIMES
+    .map((start) => ({ iso, start, end: addMin(start, SHOOT_MINUTES[planId]) }))
+    .filter((s) => s.end <= "19:00")
+    .map((s) => ({ ...s, free: hash(`${iso}${s.start}`) % 3 !== 0 }));
+}
+export const isDayAvailable = (planId, iso) => slotsFor(planId, iso).some((s) => s.free);
+
+export const fmtDay = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+export const fmtTime = (t) => t.replace(":", " h ");
+export const slotLabel = (s) => `${fmtDay(s.iso)}, de ${fmtTime(s.start)} à ${fmtTime(s.end)}`;
+export const slotShort = (s) => `${new Date(`${s.iso}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}, ${fmtTime(s.start)}`;

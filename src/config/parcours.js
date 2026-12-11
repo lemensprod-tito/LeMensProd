@@ -154,8 +154,11 @@ export const isDayAvailable = (planId, iso) => slotsFor(planId, iso).some((s) =>
 
 export const fmtDay = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 export const fmtTime = (t) => t.replace(":", " h ");
-export const slotLabel = (s) => `${fmtDay(s.iso)}, de ${fmtTime(s.start)} à ${fmtTime(s.end)}`;
-export const slotShort = (s) => `${new Date(`${s.iso}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}, ${fmtTime(s.start)}`;
+export const slotLabel = (s) => !s.iso ? "[date et heure réservées sur Calendly : reprises automatiquement par le serveur]" : `${fmtDay(s.iso)}, de ${fmtTime(s.start)} à ${fmtTime(s.end)}`;
+export const slotShort = (s) => !s.iso ? "Réservé" : `${new Date(`${s.iso}T12:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}, ${fmtTime(s.start)}`;
 
 // TEMPORAIRE (mise au point) : true = on passe toutes les étapes sans rien remplir. Remettre false avant mise en ligne.
 export const SKIP_CHECKS = true;
+
+// Page de réservation Calendly du tournage. À REMPLACER par le type de rendez-vous « Tournage » (1 h 30 / 2 h / 3 h) une fois créé.
+export const CALENDLY_SHOOT_URL = "https://calendly.com/lemensprod/45min";

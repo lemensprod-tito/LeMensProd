@@ -142,7 +142,7 @@ export default function Commencer() {
         {step === 2 && (
           <section>
             <Title sub="Choisissez la date de votre tournage. Elle est confirmée au paiement de la première mensualité.">Date du tournage</Title>
-            <DatePicker plan={plan} slot={slot} setSlot={setSlot} onBack={() => go(1)} onNext={() => go(3)} />
+            <DatePicker plan={plan} data={data} slot={slot} setSlot={setSlot} onBack={() => go(1)} onNext={() => go(3)} />
           </section>
         )}
 

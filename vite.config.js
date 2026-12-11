@@ -10,6 +10,7 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         offrePetitFormat: resolve(import.meta.dirname, 'offre-petit-format/index.html'),
+        commencer: resolve(import.meta.dirname, 'commencer/index.html'),
       },
       output: {
         manualChunks: {

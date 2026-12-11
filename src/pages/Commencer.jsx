@@ -3,6 +3,9 @@
 // MAQUETTE : paiement, e-mail, IP et code sont simulés. Aucune donnée n'est envoyée.
 import { useState } from "react";
 import Contrat from "../components/parcours/Contrat";
+import Recap from "../components/parcours/Recap";
+import { Reassurance, Proof, HowItWorks, Logos, Faq } from "../components/parcours/Infos";
+import { motion } from "framer-motion";
 import SignaturePad from "../components/parcours/SignaturePad";
 import { PLANS, OPTIONS, LEGAL_FORMS, COMMITMENT_MONTHS, monthlyTotal, eur, isSiret, isEmail, isPhone } from "../config/parcours";
 
@@ -103,16 +106,21 @@ export default function Commencer() {
         <span className="text-[0.65rem] md:text-xs font-bold uppercase tracking-widest text-neutral-600">Paiement sécurisé par Stripe</span>
       </header>
 
-      <main className="flex-1 w-full max-w-3xl mx-auto px-4 pb-16">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 md:px-8 pb-16">
         <p className="mb-8 rounded-xl border border-neutral-300 px-4 py-2.5 text-xs text-neutral-500">
           Maquette de démonstration : paiement, e-mail, adresse IP et code sont simulés. Rien n'est envoyé ni enregistré.
         </p>
 
         {step < 5 && <Stepper step={step} />}
 
+        <div className={step < 5 ? "grid lg:grid-cols-[minmax(0,1fr)_21rem] gap-8 lg:gap-12 items-start" : ""}>
+          {step < 5 && <div className="lg:order-last lg:sticky lg:top-6"><Recap plan={plan} qty={qty} monthly={monthly} /></div>}
+          <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="min-w-0">
+
         {step === 0 && (
           <section>
-            <Title sub={`Engagement de ${COMMITMENT_MONTHS} mois, puis mois par mois. Tournage pro sur place.`}>Votre abonnement</Title>
+            <Title sub={`Un tournage professionnel chez vous, puis des vidéos prêtes à publier chaque mois. Engagement de ${COMMITMENT_MONTHS} mois, puis mois par mois.`}>Votre abonnement vidéo</Title>
+            <Reassurance />
             <div className="grid md:grid-cols-2 gap-4 mb-6" role="radiogroup" aria-label="Offre">
               {PLANS.map((p) => {
                 const on = p.id === planId;
@@ -161,6 +169,10 @@ export default function Commencer() {
               <button className={btn} onClick={() => go(1)}>Continuer</button>
             </div>
             <p className="text-xs text-neutral-400 mt-4">La vidéo de présentation à 450 € (sans engagement) se commande à part.</p>
+            <Proof />
+            <HowItWorks />
+            <Logos />
+            <Faq />
           </section>
         )}
 
@@ -260,6 +272,8 @@ export default function Commencer() {
             <p className="text-xs text-neutral-900 font-semibold">Maquette : aucun e-mail ni paiement réel.</p>
           </section>
         )}
+          </motion.div>
+        </div>
       </main>
 
       <footer className="bg-neutral-900 text-neutral-500 py-8 px-4 text-center text-xs">

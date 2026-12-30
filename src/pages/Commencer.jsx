@@ -1,6 +1,6 @@
 // src/pages/Commencer.jsx
 // Parcours client /commencer : offre → infos → contrat → signature → paiement.
-// MAQUETTE : paiement, e-mail, IP et code sont simulés. Aucune donnée n'est envoyée.
+// Le code, le contrat et le paiement passent par les fonctions serveur (functions/api/).
 import { useEffect, useRef, useState } from "react";
 import Contrat from "../components/parcours/Contrat";
 import { Offre, OffreEmbedded } from "../components/parcours/Offre";
@@ -12,10 +12,16 @@ import SignaturePad from "../components/parcours/SignaturePad";
 import { PLANS, OPTIONS, LEGAL_FORMS, COMMITMENT_MONTHS, monthlyTotal, eur, SKIP_CHECKS, slotLabel, isSiret, isEmail, isPhone } from "../config/parcours";
 
 const STEPS = ["Offre", "Vos infos", "Date", "Contrat", "Signature", "Paiement"];
-const DEMO_CODE = "123456";
 
 const btnGhost = "px-8 py-4 rounded-xl md:rounded-2xl border border-neutral-300 text-neutral-700 font-bold uppercase tracking-widest text-[0.65rem] md:text-xs active:scale-[0.98] hover:bg-neutral-200 transition";
 const input = "w-full bg-transparent border-b border-neutral-300 py-3 text-neutral-900 placeholder-neutral-400 focus:border-black focus:outline-none transition-colors text-base";
+
+const post = async (url, body) => {
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+  const out = await res?.json().catch(() => null);
+  if (!res?.ok || !out) throw new Error(out?.error || "Le serveur ne répond pas. Réessayez ou contactez-nous.");
+  return out;
+};
 
 const item = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
 
@@ -62,23 +68,29 @@ export default function Commencer({ embedded = false, initialPlanId = "visibilit
   const [sigImage, setSigImage] = useState(null);
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState("");
+  const [devCode, setDevCode] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const [signature, setSignature] = useState(null);
-  const [paying, setPaying] = useState(false);
   const [paid, setPaid] = useState(false);
+  const [booking, setBooking] = useState(null);
   const [slot, setSlot] = useState(null);
 
   useEffect(() => { if (embedded) root.current?.scrollIntoView({ behavior: "smooth" }); }, [embedded]);
 
   useEffect(() => { // retour de la page de paiement Stripe
-    const r = new URLSearchParams(location.search).get("paiement");
-    if (r === "ok") { setPaid(true); setStep(6); }
+    const q = new URLSearchParams(location.search);
+    if (q.get("paiement") !== "ok") return;
+    setPaid(true); setStep(6);
+    // Le serveur vérifie le paiement chez Stripe puis inscrit le tournage dans l'agenda.
+    post("/api/reservation", { session_id: q.get("session_id") }).then(setBooking, () => setBooking({ reserve: false }));
   }, []);
 
   const plan = PLANS.find((p) => p.id === planId);
   const monthly = monthlyTotal(plan, qty);
   const root = useRef(null);
-  const go = (n) => { setStep(n); if (embedded) root.current?.scrollIntoView({ behavior: "smooth" }); else window.scrollTo({ top: 0, behavior: "smooth" }); };
-  const set = (k) => (e) => setData((d) => ({ ...d, [k]: e.target.value }));
+  const go = (n) => { setError(""); setStep(n); if (embedded) root.current?.scrollIntoView({ behavior: "smooth" }); else window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const set = (k) => (e) => { if (k === "email") { setOtpSent(false); setOtp(""); setDevCode(""); } setData((d) => ({ ...d, [k]: e.target.value })); };
   const setQ = (id, delta) => setQty((q) => ({ ...q, [id]: Math.min(5, Math.max(0, q[id] + delta)) }));
 
   const offre = { plan, planId, setPlanId, qty, setQ, monthly, onNext: () => go(1) };
@@ -90,30 +102,32 @@ export default function Commencer({ embedded = false, initialPlanId = "visibilit
     if (SKIP_CHECKS || !Object.keys(errs).length) go(2);
   };
 
-  const sign = () => {
-    const at = new Date().toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "medium" });
-    setSignature({ image: sigImage, at, ip: "relevée par le serveur (valeur simulée : 203.0.113.42)" });
+  const attempt = async (fn) => {
+    setBusy(true); setError("");
+    try { await fn(); } catch (e) { setError(e.message); }
+    setBusy(false);
+  };
+
+  const sendCode = () => attempt(async () => {
+    const r = await post("/api/contrat/code", { email: data.email });
+    setOtpSent(true); setOtp(""); setDevCode(r.dev_code || "");
+  });
+
+  const sign = () => attempt(async () => {
+    const r = await post("/api/contrat/signer", { planId, qty, data, slot, agreed, image: sigImage, code: otp });
+    setSignature({ ...r, image: sigImage });
+    setOtpSent(false); setOtp("");
     go(5);
-  };
+  });
 
-  const simulatePay = () => { setPaying(false); setPaid(true); setStep(6); window.scrollTo({ top: 0 }); };
+  // Le serveur crée la session Stripe (contrat signé exigé), puis on redirige vers la page de paiement Stripe.
+  const pay = () => attempt(async () => {
+    const { url } = await post("/api/checkout", { planId, email: data.email });
+    window.location.href = url;
+  });
 
-  // Paiement réel : le serveur crée la session Stripe, puis on redirige vers la page de paiement Stripe.
-  const pay = async () => {
-    setPaying(true);
-    try {
-      const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planId, qty, email: data.email, company: data.company }) });
-      const { url } = await res.json();
-      if (!url) throw new Error("pas d'URL");
-      window.location.href = url;
-    } catch {
-      // Mode maquette (pas de serveur ou clés absentes) : on simule. En production, on affiche une erreur.
-      if (SKIP_CHECKS) setTimeout(simulatePay, 1000);
-      else { setPaying(false); alert("Le paiement n'a pas pu démarrer. Réessayez ou contactez-nous."); }
-    }
-  };
-
-  const canSign = SKIP_CHECKS || (agreed && sigImage && otp === DEMO_CODE);
+  const canSign = !busy && agreed && sigImage && otp.length === 6;
+  const alert = error && <p role="alert" className="text-sm text-red-600 mb-4">{error}</p>;
 
   return (
     <div ref={root} id={embedded ? "commencer" : undefined} className={`bg-neutral-100 font-sans text-neutral-900 flex flex-col ${embedded ? "scroll-mt-4" : "min-h-screen"}`}>
@@ -125,10 +139,6 @@ export default function Commencer({ embedded = false, initialPlanId = "visibilit
       )}
 
       <main className={`flex-1 w-full max-w-[1400px] mx-auto px-4 md:px-8 ${embedded ? "pt-10 pb-16" : "pb-16"}`}>
-        <p className="mb-8 rounded-xl border border-neutral-300 px-4 py-2.5 text-xs text-neutral-500">
-          Maquette de démonstration : paiement, e-mail, adresse IP et code sont simulés. Rien n'est envoyé ni enregistré.
-        </p>
-
         {step < 6 && <Stepper step={step} />}
 
         <div className={step >= 1 && step < 6 ? "grid lg:grid-cols-[minmax(0,1fr)_19rem] gap-8 lg:gap-12 items-start" : ""}>
@@ -154,6 +164,7 @@ export default function Commencer({ embedded = false, initialPlanId = "visibilit
               <Field label="E-mail" error={errors.email}><input className={input} type="email" value={data.email} onChange={set("email")} autoComplete="email" /></Field>
               <Field label="Téléphone" error={errors.phone}><input className={input} type="tel" value={data.phone} onChange={set("phone")} autoComplete="tel" /></Field>
             </motion.div>
+            <p className="text-xs text-neutral-500">Vos informations servent à préparer et signer votre contrat. Détails et droits : article 7 du contrat.</p>
             <div className="flex gap-3 justify-between">
               <button type="button" className={btnGhost} onClick={() => go(0)}>Retour</button>
               <button type="submit" className={btn}>Voir mon contrat</button>
@@ -164,7 +175,7 @@ export default function Commencer({ embedded = false, initialPlanId = "visibilit
         {step === 2 && (
           <section>
             <Title sub="Choisissez la date de votre tournage. Elle est confirmée au paiement de la première mensualité.">Date du tournage</Title>
-            <DatePicker plan={plan} data={data} slot={slot} setSlot={setSlot} onBack={() => go(1)} onNext={() => go(3)} />
+            <DatePicker plan={plan} slot={slot} setSlot={setSlot} onBack={() => go(1)} onNext={() => go(3)} />
           </section>
         )}
 
@@ -199,18 +210,19 @@ export default function Commencer({ embedded = false, initialPlanId = "visibilit
               <div>
                 <p className={`${label} mb-2`}>Code de vérification</p>
                 {!otpSent ? (
-                  <button type="button" className={btnGhost} onClick={() => setOtpSent(true)}>Recevoir le code par e-mail</button>
+                  <button type="button" className={btnGhost} disabled={busy} onClick={sendCode}>Recevoir le code par e-mail</button>
                 ) : (
                   <>
-                    <p className="text-xs text-neutral-600 mb-2">Code envoyé à {data.email}. <span className="text-neutral-900 font-semibold">Démo : le code est {DEMO_CODE}.</span></p>
-                    <input className={`${input} max-w-[12rem] tracking-[0.4em] text-center`} inputMode="numeric" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} aria-label="Code à 6 chiffres" />
-                    {otp.length === 6 && otp !== DEMO_CODE && <p className="text-xs text-red-600 mt-1">Code incorrect.</p>}
+                    <p className="text-xs text-neutral-600 mb-2">Code envoyé à {data.email}. Il expire dans 10 minutes.{devCode && <span className="text-neutral-900 font-semibold"> Code de test local : {devCode}.</span>}</p>
+                    <input className={`${input} max-w-[12rem] tracking-[0.4em] text-center`} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} aria-label="Code à 6 chiffres" />
+                    <button type="button" className="block mt-2 text-xs text-neutral-500 underline hover:text-neutral-900" disabled={busy} onClick={sendCode}>Renvoyer un code</button>
                   </>
                 )}
               </div>
             </div>
+            {alert}
             <div className="flex gap-3 justify-between">
-              <button className={btnGhost} onClick={() => go(3)}>Relire le contrat</button>
+              <button className={btnGhost} onClick={() => { setSigImage(null); go(3); }}>Relire le contrat</button>
               <button className={btn} disabled={!canSign} onClick={sign}>Signer le contrat</button>
             </div>
           </section>
@@ -224,9 +236,12 @@ export default function Commencer({ embedded = false, initialPlanId = "visibilit
               <p className="text-4xl font-light">{eur(monthly)} <span className="text-sm text-neutral-500 font-normal">/ mois</span></p>
               <p className="text-sm text-neutral-600 mt-2">{COMMITMENT_MONTHS} échéances, puis fin de l'abonnement ou reconduction selon le contrat. Première échéance aujourd'hui.</p>
             </div>
+            <p className="text-sm text-neutral-600 mb-4">{signature.mailed ? `La copie du contrat signé a été envoyée à ${data.email}.` : "La copie n'a pas pu être envoyée par e-mail : téléchargez le contrat ci-dessous."}</p>
+            {alert}
+            {error && <button type="button" className="block text-sm underline mb-4" onClick={() => { setSignature(null); setSigImage(null); go(2); }}>Choisir une autre date (une nouvelle signature sera demandée)</button>}
             <div className="flex flex-col md:flex-row gap-3 justify-between">
               <button className={btnGhost} onClick={() => window.print()}>Télécharger le contrat signé</button>
-              <button className={btn} onClick={pay} disabled={paying}>{paying ? "Redirection vers Stripe…" : `Payer ${eur(monthly)} (simulé)`}</button>
+              <button className={btn} onClick={pay} disabled={busy}>{busy ? "Redirection vers Stripe…" : `Payer ${eur(monthly)}`}</button>
             </div>
             <div className="mt-8"><Contrat plan={plan} qty={qty} data={data} slot={slot} signature={signature} /></div>
           </section>
@@ -235,9 +250,12 @@ export default function Commencer({ embedded = false, initialPlanId = "visibilit
         {step === 6 && paid && (
           <section className={`${glass} p-8 text-center`}>
             <motion.p className="text-5xl mb-3 text-neutral-900" initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.2 }}>✓</motion.p>
-            <h1 className="font-light text-2xl uppercase tracking-[0.15em] mb-4">Merci {data.name.split(" ")[0]}, c'est confirmé</h1>
-            <p className="text-neutral-600 text-sm mb-2">Le contrat signé va être envoyé à {data.email} et à Lemen's Prod. Votre tournage est confirmé : {slot && slotLabel(slot)}.</p>
-            <p className="text-xs text-neutral-900 font-semibold">Maquette : aucun e-mail ni paiement réel.</p>
+            <h1 className="font-light text-2xl uppercase tracking-[0.15em] mb-4">Merci</h1>
+            <p className="text-neutral-600 text-sm" role="status">
+              {!booking ? "Vérification de votre paiement…"
+                : booking.reserve ? `Votre paiement est confirmé. Nous vous retrouvons le ${slotLabel(booking.slot, booking.planId)}.`
+                : "Nous vérifions votre réservation et vous contactons pour confirmer la date du tournage."}
+            </p>
           </section>
         )}
           </motion.div>

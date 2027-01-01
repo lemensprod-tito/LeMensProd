@@ -2,12 +2,15 @@
 // Sous-page indépendante : /offre-petit-format/ (envoyée aux prospects, absente du menu).
 import { useState, useEffect, lazy, Suspense } from "react";
 import OffersLocal from "../components/sections/OffersLocal";
+import Commencer from "./Commencer";
 import LocalProof from "../components/sections/LocalProof";
 
 const Modal = lazy(() => import("../components/common/Modal"));
 
 const OffrePetitFormat = () => {
   const [selectedOffer, setSelectedOffer] = useState(null);
+  const [startPlan, setStartPlan] = useState(null); // pack choisi : déroule le parcours sous les offres
+  const planIdOf = (title) => title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
   // Même comportement que la page d'accueil : on fige le fond quand le Calendly est ouvert.
   useEffect(() => {
@@ -32,7 +35,8 @@ const OffrePetitFormat = () => {
       </header>
 
       <main>
-        <OffersLocal onSelectOffer={setSelectedOffer} />
+        <OffersLocal onSelectOffer={setSelectedOffer} onStart={(t) => setStartPlan(planIdOf(t))} />
+        {startPlan && <Commencer key={startPlan} embedded initialPlanId={startPlan} />}
         <LocalProof onSelectOffer={setSelectedOffer} />
       </main>
 

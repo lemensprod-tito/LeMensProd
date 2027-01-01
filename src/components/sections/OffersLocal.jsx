@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { LOCAL_OFFERS, LOCAL_OFFERS_EXTRAS } from "../../config/content";
 import { staggerContainer, fadeInUp } from "../../config/animations";
 
-const OffersLocal = ({ onSelectOffer }) => {
+const OffersLocal = ({ onSelectOffer, onStart }) => {
   return (
     <section className="bg-neutral-100 py-16 md:py-32 relative z-50">
       <div
@@ -116,14 +116,31 @@ const OffersLocal = ({ onSelectOffer }) => {
                   </ul>
                 </div>
 
+                {onStart && (
+                  <button
+                    onClick={() => onStart(offer.title)}
+                    className={`w-full py-3 md:py-4 rounded-xl md:rounded-2xl font-bold uppercase tracking-widest text-[0.65rem] md:text-xs mt-6 md:mt-8 transition-colors duration-300 ${
+                      dark
+                        ? "bg-white text-neutral-900 hover:bg-neutral-200"
+                        : "bg-neutral-900 text-white hover:bg-neutral-800"
+                    }`}
+                  >
+                    Choisir ce pack
+                  </button>
+                )}
+
                 <button
                   onClick={() =>
                     onSelectOffer && onSelectOffer(`Pack ${offer.title}`)
                   }
-                  className={`w-full py-3 md:py-4 rounded-xl md:rounded-2xl font-bold uppercase tracking-widest text-[0.65rem] md:text-xs mt-6 md:mt-8 transition-colors duration-300 ${
-                    dark
-                      ? "bg-white text-neutral-900 hover:bg-neutral-200"
-                      : "bg-neutral-900 text-white hover:bg-neutral-800"
+                  className={`w-full py-3 md:py-4 rounded-xl md:rounded-2xl font-bold uppercase tracking-widest text-[0.65rem] md:text-xs ${onStart ? "mt-2 border" : "mt-6 md:mt-8"} transition-colors duration-300 ${
+                    onStart
+                      ? dark
+                        ? "border-neutral-600 text-neutral-300 hover:bg-neutral-800"
+                        : "border-neutral-300 text-neutral-700 hover:bg-neutral-200"
+                      : dark
+                        ? "bg-white text-neutral-900 hover:bg-neutral-200"
+                        : "bg-neutral-900 text-white hover:bg-neutral-800"
                   }`}
                 >
                   Réserver mon appel gratuit

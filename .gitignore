@@ -31,3 +31,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Clés Stripe locales (jamais dans le dépôt)
+.dev.vars
+
+# Base locale de l'espace admin (contient les vraies fiches CRM)
+.dev-admin/
